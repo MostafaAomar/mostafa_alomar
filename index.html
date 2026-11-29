@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#176b45">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>RISA Chicken</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><div class="logo">R</div><div><strong>RISA CHICKEN</strong><small>إدارة المخزون والاستلام</small></div></div>
+    <span id="saveState" class="save-state">جاري التحميل…</span>
+  </header>
+
+  <main class="wrap">
+    <div class="heading"><div><h1>إدارة البضائع</h1><p id="dateLabel"></p></div><button id="addToggle" class="primary">＋ إضافة منتج</button></div>
+
+    <section class="exports" aria-label="تصدير البيانات">
+      <button id="jsonBtn" class="export json">حفظ JSON</button>
+      <button id="pdfBtn" class="export pdf">تصدير PDF</button>
+      <button id="excelBtn" class="export excel">تصدير Excel</button>
+    </section>
+    <div class="backup-row">
+      <button id="restoreBtn" class="text-btn">استعادة ملف JSON</button>
+      <span>الحفظ التلقائي على هذا الجهاز</span>
+      <input id="jsonFile" type="file" accept=".json,application/json" hidden>
+    </div>
+
+    <nav class="tabs" aria-label="الأقسام">
+      <button class="tab active" data-tab="stock">المخزون</button>
+      <button class="tab" data-tab="receipt">ورقة CHAMS</button>
+    </nav>
+
+    <section id="addPanel" class="add-panel" hidden>
+      <h2>منتج جديد</h2>
+      <form id="addForm" class="add-form">
+        <label>اسم المنتج<input name="name" required maxlength="100" placeholder="اسم المنتج"></label>
+        <label>رقم الصنف<input name="code" maxlength="60" placeholder="اختياري"></label>
+        <label>الوحدة<input name="unit" maxlength="30" placeholder="Karton / kg / Stück"></label>
+        <button class="primary" type="submit">حفظ المنتج</button>
+      </form>
+    </section>
+
+    <section id="stockView">
+      <div class="summary"><div><strong id="productCount">0</strong><span>منتج</span></div><div><strong id="attentionCount">0</strong><span>يحتاج متابعة</span></div><div><strong id="unknownCount">0</strong><span>غير مفحوص</span></div></div>
+      <label class="search"><span>⌕</span><input id="search" type="search" placeholder="ابحث عن منتج أو رقم الصنف"></label>
+      <div id="productList" class="product-list"></div>
+    </section>
+
+    <section id="receiptView" hidden>
+      <div class="receipt-head">
+        <div><h2>تصوير / رفع فاتورة</h2><p>صوّر ورقة التسليم أو اختر صورة من الهاتف لاستخراج الأصناف والكميات.</p></div>
+        <span id="reviewCount" class="counter">0 / 16 تمت المراجعة</span>
+      </div>
+
+      <div class="scan-box">
+        <div class="scan-actions">
+          <button id="cameraBtn" class="scan-main" type="button">📷 تصوير بالكاميرا</button>
+          <button id="galleryBtn" class="scan-secondary" type="button">🖼️ اختيار صورة</button>
+        </div>
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+        <input id="galleryInput" type="file" accept="image/*" hidden>
+        <img id="scanPreview" class="receipt-image scan-preview" alt="معاينة صورة الفاتورة" hidden>
+        <div id="scanEmpty" class="scan-empty">لم يتم اختيار صورة بعد</div>
+        <button id="runOcrBtn" class="scan-run" type="button" disabled>استخراج البيانات من الصورة</button>
+        <div id="ocrProgress" class="ocr-progress" role="status" aria-live="polite">اختر صورة أولاً، ثم اضغط استخراج البيانات.</div>
+      </div>
+
+      <section id="ocrReview" class="ocr-review" hidden>
+        <div class="ocr-review-head">
+          <div><h3>مراجعة النص المستخرج</h3><p>تحقق من كل صنف وكمية. لا تتم إضافة أي سطر قبل تأكيدك.</p></div>
+          <span id="ocrDraftCount" class="counter">0 سطر</span>
+        </div>
+        <div id="ocrDraftList" class="receipt-list"></div>
+        <button id="applyOcrBtn" class="scan-apply" type="button" disabled>اعتماد السطور المؤكدة</button>
+      </section>
+
+      <details class="sample-receipt">
+        <summary>عرض صورة CHAMS التجريبية المرفقة</summary>
+        <img class="receipt-image" src="assets/chams-receipt.jpg" alt="صورة ورقة CHAMS الأصلية">
+        <p class="hint">هذه الصورة هي مستند المثال المرفق. يمكنك تصوير مستند جديد أو اختيار صورة من معرض الهاتف أعلاه.</p>
+      </details>
+
+      <div class="receipt-head current-receipt-head">
+        <div><h2>سطور الاستلام الحالية</h2><p>يمكن تعديل الكمية ووضع علامة بعد مراجعة السطر.</p></div>
+      </div>
+      <div id="receiptLines" class="receipt-list"></div>
+      <div class="note"><b>ملاحظة مكتوبة بخط اليد:</b> + Becher mit Deckel</div>
+    </section>
+
+    <footer>RISA Chicken · البيانات محفوظة محلياً على هذا الجهاز</footer>
+  </main>
+
+  <section id="printArea" aria-hidden="true"></section>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script id="initialData" type="application/json">{"app":"RISA Chicken","version":1,"products":[{"id":"p01","name":"Ganz Hähnchen 20kg","articleCode":"CHR260001","unit":"Karton","stock":null,"minimum":null},{"id":"p02","name":"Hähnchen Filet","articleCode":"CHR260003","unit":"Kiste","stock":null,"minimum":null},{"id":"p03","name":"Mehl Rot","articleCode":"CHR260013","unit":"Karton","stock":null,"minimum":null},{"id":"p04","name":"Mehl Gelb","articleCode":"CHR260014","unit":"Karton","stock":null,"minimum":null},{"id":"p05","name":"Reis karton","articleCode":"CHR260017","unit":"Karton","stock":null,"minimum":null},{"id":"p06","name":"Ayran","articleCode":"CHR260018","unit":"Kiste","stock":null,"minimum":null},{"id":"p07","name":"Krautsalat Eimer","articleCode":"CH1790969255256990","unit":"Eimer","stock":null,"minimum":null},{"id":"p08","name":"Eisbergsalat 10stk","articleCode":"CHR260021","unit":"Kiste","stock":null,"minimum":null},{"id":"p09","name":"Ruccola 1k","articleCode":"CHR260022","unit":"kg","stock":null,"minimum":null},{"id":"p10","name":"Potatoes 12,5kg","articleCode":"CHR260024","unit":"Karton","stock":null,"minimum":null},{"id":"p11","name":"Ketchup Sticks 100stk","articleCode":"CH1789554487682283","unit":"Karton","stock":null,"minimum":null},{"id":"p12","name":"Mayo Sticks 100stk","articleCode":"CH1789554502475930","unit":"Karton","stock":null,"minimum":null},{"id":"p13","name":"Mais 48stk","articleCode":"CHR260032","unit":"Karton","stock":null,"minimum":null},{"id":"p14","name":"Thumi 20g","articleCode":"CHR260006","unit":"Karton","stock":null,"minimum":null},{"id":"p15","name":"Burger Einschlag Papier Groß","articleCode":"CH1789554740978392","unit":"Karton","stock":null,"minimum":null},{"id":"p16","name":"Edelstahl Schwamm","articleCode":"CHR260073","unit":"Stk.","stock":null,"minimum":null}],"receipt":{"supplier":"CHAMS GmbH","title":"Bestellübersicht für Palette","restaurant":"Risa Chicken Wilhelmsruher","date":"24.11.2026","note":"+ Becher mit Deckel","image":"assets/chams-receipt.jpg","lines":[{"id":"r01","productId":"p01","quantity":2,"unit":"Karton","reviewed":false},{"id":"r02","productId":"p02","quantity":2,"unit":"Kiste","reviewed":false},{"id":"r03","productId":"p03","quantity":2,"unit":"Karton","reviewed":false},{"id":"r04","productId":"p04","quantity":2,"unit":"Karton","reviewed":false},{"id":"r05","productId":"p05","quantity":1,"unit":"Karton","reviewed":false},{"id":"r06","productId":"p06","quantity":1,"unit":"Kiste","reviewed":false},{"id":"r07","productId":"p07","quantity":1,"unit":"Eimer","reviewed":false},{"id":"r08","productId":"p08","quantity":1,"unit":"Kiste","reviewed":false},{"id":"r09","productId":"p09","quantity":1,"unit":"kg","reviewed":false},{"id":"r10","productId":"p10","quantity":2,"unit":"Karton","reviewed":false},{"id":"r11","productId":"p11","quantity":3,"unit":"Karton","reviewed":false},{"id":"r12","productId":"p12","quantity":3,"unit":"Karton","reviewed":false},{"id":"r13","productId":"p13","quantity":1,"unit":"Karton","reviewed":false},{"id":"r14","productId":"p14","quantity":2,"unit":"Karton","reviewed":false},{"id":"r15","productId":"p15","quantity":1,"unit":"Karton","reviewed":false},{"id":"r16","productId":"p16","quantity":10,"unit":"Stk.","reviewed":false}]}}</script>
+  <script src="xlsx.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

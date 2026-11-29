@@ -1,0 +1,258 @@
+{
+  "app": "RISA Chicken",
+  "version": 1,
+  "products": [
+    {
+      "id": "p01",
+      "name": "Ganz Hähnchen 20kg",
+      "articleCode": "CHR260001",
+      "unit": "Karton",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p02",
+      "name": "Hähnchen Filet",
+      "articleCode": "CHR260003",
+      "unit": "Kiste",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p03",
+      "name": "Mehl Rot",
+      "articleCode": "CHR260013",
+      "unit": "Karton",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p04",
+      "name": "Mehl Gelb",
+      "articleCode": "CHR260014",
+      "unit": "Karton",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p05",
+      "name": "Reis karton",
+      "articleCode": "CHR260017",
+      "unit": "Karton",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p06",
+      "name": "Ayran",
+      "articleCode": "CHR260018",
+      "unit": "Kiste",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p07",
+      "name": "Krautsalat Eimer",
+      "articleCode": "CH1790969255256990",
+      "unit": "Eimer",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p08",
+      "name": "Eisbergsalat 10stk",
+      "articleCode": "CHR260021",
+      "unit": "Kiste",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p09",
+      "name": "Ruccola 1k",
+      "articleCode": "CHR260022",
+      "unit": "kg",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p10",
+      "name": "Potatoes 12,5kg",
+      "articleCode": "CHR260024",
+      "unit": "Karton",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p11",
+      "name": "Ketchup Sticks 100stk",
+      "articleCode": "CH1789554487682283",
+      "unit": "Karton",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p12",
+      "name": "Mayo Sticks 100stk",
+      "articleCode": "CH1789554502475930",
+      "unit": "Karton",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p13",
+      "name": "Mais 48stk",
+      "articleCode": "CHR260032",
+      "unit": "Karton",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p14",
+      "name": "Thumi 20g",
+      "articleCode": "CHR260006",
+      "unit": "Karton",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p15",
+      "name": "Burger Einschlag Papier Groß",
+      "articleCode": "CH1789554740978392",
+      "unit": "Karton",
+      "stock": null,
+      "minimum": null
+    },
+    {
+      "id": "p16",
+      "name": "Edelstahl Schwamm",
+      "articleCode": "CHR260073",
+      "unit": "Stk.",
+      "stock": null,
+      "minimum": null
+    }
+  ],
+  "receipt": {
+    "supplier": "CHAMS GmbH",
+    "title": "Bestellübersicht für Palette",
+    "restaurant": "Risa Chicken Wilhelmsruher",
+    "date": "24.11.2026",
+    "note": "+ Becher mit Deckel",
+    "image": "assets/chams-receipt.jpg",
+    "lines": [
+      {
+        "id": "r01",
+        "productId": "p01",
+        "quantity": 2,
+        "unit": "Karton",
+        "reviewed": false
+      },
+      {
+        "id": "r02",
+        "productId": "p02",
+        "quantity": 2,
+        "unit": "Kiste",
+        "reviewed": false
+      },
+      {
+        "id": "r03",
+        "productId": "p03",
+        "quantity": 2,
+        "unit": "Karton",
+        "reviewed": false
+      },
+      {
+        "id": "r04",
+        "productId": "p04",
+        "quantity": 2,
+        "unit": "Karton",
+        "reviewed": false
+      },
+      {
+        "id": "r05",
+        "productId": "p05",
+        "quantity": 1,
+        "unit": "Karton",
+        "reviewed": false
+      },
+      {
+        "id": "r06",
+        "productId": "p06",
+        "quantity": 1,
+        "unit": "Kiste",
+        "reviewed": false
+      },
+      {
+        "id": "r07",
+        "productId": "p07",
+        "quantity": 1,
+        "unit": "Eimer",
+        "reviewed": false
+      },
+      {
+        "id": "r08",
+        "productId": "p08",
+        "quantity": 1,
+        "unit": "Kiste",
+        "reviewed": false
+      },
+      {
+        "id": "r09",
+        "productId": "p09",
+        "quantity": 1,
+        "unit": "kg",
+        "reviewed": false
+      },
+      {
+        "id": "r10",
+        "productId": "p10",
+        "quantity": 2,
+        "unit": "Karton",
+        "reviewed": false
+      },
+      {
+        "id": "r11",
+        "productId": "p11",
+        "quantity": 3,
+        "unit": "Karton",
+        "reviewed": false
+      },
+      {
+        "id": "r12",
+        "productId": "p12",
+        "quantity": 3,
+        "unit": "Karton",
+        "reviewed": false
+      },
+      {
+        "id": "r13",
+        "productId": "p13",
+        "quantity": 1,
+        "unit": "Karton",
+        "reviewed": false
+      },
+      {
+        "id": "r14",
+        "productId": "p14",
+        "quantity": 2,
+        "unit": "Karton",
+        "reviewed": false
+      },
+      {
+        "id": "r15",
+        "productId": "p15",
+        "quantity": 1,
+        "unit": "Karton",
+        "reviewed": false
+      },
+      {
+        "id": "r16",
+        "productId": "p16",
+        "quantity": 10,
+        "unit": "Stk.",
+        "reviewed": false
+      }
+    ],
+    "ocrDrafts": [],
+    "scanImage": ""
+  }
+}
