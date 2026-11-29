@@ -35,3 +35,5 @@
 .current-receipt-head{margin-top:19px}
 @media(max-width:390px){.scan-actions{grid-template-columns:1fr}.scan-main,.scan-secondary{min-height:52px}.ocr-fields{grid-template-columns:minmax(0,1fr) 74px 76px}.ocr-fields select,.ocr-fields input{font-size:12px;padding:0 5px}.ocr-review{padding:9px}}
 .scan-preview[hidden],.scan-empty[hidden],.ocr-review[hidden]{display:none!important}
+
+.product-arabic{font-size:13px;color:#68635e;margin-top:3px;line-height:1.45;text-align:right}.product-code{line-height:1.5}

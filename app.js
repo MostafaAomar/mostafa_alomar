@@ -43,7 +43,7 @@
   function getProduct(id) { return data.products.find(p => p.id === id); }
   function renderStock() {
     const query = $('#search').value.trim().toLocaleLowerCase();
-    const products = data.products.filter(p => `${p.name} ${p.articleCode || ''}`.toLocaleLowerCase().includes(query));
+    const products = data.products.filter(p => `${p.name} ${p.arabicName || ''} ${p.category || ''} ${p.categoryAr || ''} ${p.articleCode || ''} ${(p.aliases || []).join(' ')}`.toLocaleLowerCase().includes(query));
     const attention = data.products.filter(p => ['empty','low'].includes(status(p)[1])).length;
     const unknown = data.products.filter(p => p.stock === null || p.stock === '' || p.stock === undefined).length;
     $('#productCount').textContent = data.products.length;
@@ -52,7 +52,7 @@
     $('#productList').innerHTML = products.length ? products.map(p => {
       const [label, cls] = status(p);
       return `<article class="product-card" data-product="${esc(p.id)}">
-        <div class="product-top"><div><div class="product-name">${esc(p.name)}</div><div class="product-code">${esc(p.articleCode || '—')} · ${esc(p.unit || '')}</div></div><span class="status ${cls}">${label}</span></div>
+        <div class="product-top"><div><div class="product-name">${esc(p.name)}</div>${p.arabicName ? `<div class="product-arabic" dir="rtl">${esc(p.arabicName)}</div>` : ''}<div class="product-code">${esc(p.category || '')} · ${esc(p.articleCode || '—')} · ${esc(p.unit || '')}${p.unitAr ? ` (${esc(p.unitAr)})` : ''}</div></div><span class="status ${cls}">${label}</span></div>
         <div class="product-fields">
           <label>الكمية الحالية (${esc(p.unit || 'وحدة')})<input data-product-field="stock" data-id="${esc(p.id)}" type="number" min="0" step="any" inputmode="decimal" placeholder="غير مسجل" value="${p.stock ?? ''}"></label>
           <label>الحد الأدنى<input data-product-field="minimum" data-id="${esc(p.id)}" type="number" min="0" step="any" inputmode="decimal" placeholder="غير محدد" value="${p.minimum ?? ''}"></label>
@@ -112,7 +112,7 @@
         <div class="ocr-fields">
           <label>المنتج
             <select data-ocr-field="productId" data-id="${esc(draft.id)}">
-              <option value="">اختر المنتج الصحيح</option>${data.products.map(product => `<option value="${esc(product.id)}" ${draft.productId === product.id ? 'selected' : ''}>${esc(product.name)}${product.articleCode ? ` · ${esc(product.articleCode)}` : ''}</option>`).join('')}
+              <option value="">اختر المنتج الصحيح</option>${data.products.map(product => `<option value="${esc(product.id)}" ${draft.productId === product.id ? 'selected' : ''}>${esc(product.name)}${product.arabicName ? ` · ${esc(product.arabicName)}` : ''}${product.articleCode ? ` · ${esc(product.articleCode)}` : ''}</option>`).join('')}
             </select>
           </label>
           <label>الكمية<input data-ocr-field="quantity" data-id="${esc(draft.id)}" type="number" min="0" step="any" inputmode="decimal" value="${draft.quantity ?? ''}" placeholder="؟"></label>
@@ -125,7 +125,7 @@
   }
 
   function normaliseText(value) {
-    return String(value || '').toLocaleLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
+    return String(value || '').toLocaleLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
   }
   function similarity(a, b) {
     const left = normaliseText(a), right = normaliseText(b);
@@ -149,7 +149,7 @@
     const observed = normaliseText(name).split(/\s+/).filter(Boolean);
     let best = { id: '', score: 0, exactCode: false };
     data.products.forEach(product => {
-      const expected = normaliseText(product.name).split(/\s+/).filter(Boolean);
+      const expected = [product.name, product.arabicName || '', ...(product.aliases || [])].map(normaliseText).join(' ').split(/\s+/).filter(Boolean);
       if (!expected.length || !observed.length) return;
       const tokenScores = expected.map(token => {
         let tokenBest = 0;
@@ -337,12 +337,12 @@
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
   function excelRows() {
-    const stock = [['اسم المنتج','رقم الصنف','الوحدة','الكمية الحالية','الحد الأدنى','حالة المخزون']];
-    data.products.forEach(p => stock.push([p.name, p.articleCode || '', p.unit || '', p.stock === null || p.stock === '' ? '' : Number(p.stock), p.minimum === null || p.minimum === '' ? '' : Number(p.minimum), status(p)[0]]));
-    const receipt = [['المورد','التاريخ','اسم المنتج','رقم الصنف','الكمية','الوحدة','تمت المراجعة','ملاحظات']];
+    const stock = [['اسم المنتج (DE)','اسم المنتج (AR)','الفئة (DE)','الفئة (AR)','رقم الصنف','الوحدة','الوحدة (AR)','الكمية الحالية','الحد الأدنى','حالة المخزون']];
+    data.products.forEach(p => stock.push([p.name, p.arabicName || '', p.category || '', p.categoryAr || '', p.articleCode || '', p.unit || '', p.unitAr || '', p.stock === null || p.stock === '' ? '' : Number(p.stock), p.minimum === null || p.minimum === '' ? '' : Number(p.minimum), status(p)[0]]));
+    const receipt = [['المورد','التاريخ','اسم المنتج (DE)','اسم المنتج (AR)','الفئة','رقم الصنف','الكمية','الوحدة','الوحدة (AR)','تمت المراجعة','ملاحظات']];
     data.receipt.lines.forEach(line => {
       const p = getProduct(line.productId);
-      receipt.push([data.receipt.supplier, data.receipt.date, p?.name || '', p?.articleCode || '', Number(line.quantity), line.unit, line.reviewed ? 'نعم' : 'لا', data.receipt.note || '']);
+      receipt.push([data.receipt.supplier, data.receipt.date, p?.name || '', p?.arabicName || '', p?.category || '', p?.articleCode || '', Number(line.quantity), line.unit, p?.unitAr || '', line.reviewed ? 'نعم' : 'لا', data.receipt.note || '']);
     });
     return [{ name: 'المخزون', rows: stock }, { name: 'استلام CHAMS', rows: receipt }];
   }
@@ -357,13 +357,13 @@
     }
   }
   function exportPDF() {
-    const products = data.products.map(p => [p.name, p.articleCode || '', p.unit || '', p.stock ?? 'غير مسجل', p.minimum ?? 'غير محدد', status(p)[0]]);
+    const products = data.products.map(p => [p.name, p.arabicName || '', p.category || '', p.unit || '', p.unitAr || '', p.stock ?? 'غير مسجل', p.minimum ?? 'غير محدد', status(p)[0]]);
     const receipt = data.receipt.lines.map(line => {
       const p = getProduct(line.productId);
       return [p?.name || '', p?.articleCode || '', line.quantity, line.unit, line.reviewed ? 'نعم' : 'لا'];
     });
     const table = (heads, rows) => `<table><thead><tr>${heads.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-    $('#printArea').innerHTML = `<h1>RISA CHICKEN – تقرير المخزون والاستلام</h1><div class="print-meta">تاريخ التصدير: ${esc(new Date().toLocaleString('de-DE'))}</div><h2>المخزون (${products.length} منتجات)</h2>${table(['المنتج','رقم الصنف','الوحدة','الكمية الحالية','الحد الأدنى','الحالة'], products)}<h2>استلام ${esc(data.receipt.supplier)} – ${esc(data.receipt.date)}</h2>${table(['المنتج','رقم الصنف','الكمية','الوحدة','تمت المراجعة'], receipt)}<div class="print-note"><b>ملاحظة:</b> ${esc(data.receipt.note || '—')}</div>`;
+    $('#printArea').innerHTML = `<h1>RISA CHICKEN – تقرير المخزون والاستلام</h1><div class="print-meta">تاريخ التصدير: ${esc(new Date().toLocaleString('de-DE'))}</div><h2>المخزون (${products.length} منتجات)</h2>${table(['المنتج (DE)','المنتج (AR)','الفئة','الوحدة','الوحدة (AR)','الكمية الحالية','الحد الأدنى','الحالة'], products)}<h2>استلام ${esc(data.receipt.supplier)} – ${esc(data.receipt.date)}</h2>${table(['المنتج','رقم الصنف','الكمية','الوحدة','تمت المراجعة'], receipt)}<div class="print-note"><b>ملاحظة:</b> ${esc(data.receipt.note || '—')}</div>`;
     window.print();
   }
   function restoreJSON(file) {
@@ -458,23 +458,74 @@
   });
   $('#addForm').addEventListener('submit', event => { event.preventDefault(); addProduct(event.currentTarget); });
 
+  function normaliseCatalogName(value) {
+    return String(value || '').toLocaleLowerCase()
+      .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+      .replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
+  }
+  function mergeMasterCatalog(saved, bundled) {
+    if (!saved || !Array.isArray(saved.products) || !bundled || !Array.isArray(bundled.products)) return saved || bundled;
+    const oldProducts = saved.products;
+    const usedOldIds = new Set();
+    const merged = bundled.products.map(master => {
+      const masterNames = new Set([master.name, master.arabicName, ...(master.aliases || [])].map(normaliseCatalogName).filter(Boolean));
+      const existing = oldProducts.find(old => {
+        if (usedOldIds.has(old.id)) return false;
+        const oldNames = [old.name, old.arabicName, ...(old.aliases || [])].map(normaliseCatalogName).filter(Boolean);
+        return oldNames.some(name => masterNames.has(name)) || Boolean(master.articleCode && old.articleCode && master.articleCode === old.articleCode);
+      });
+      if (!existing) return master;
+      usedOldIds.add(existing.id);
+      const mergedAliases = [...new Set([...(master.aliases || []), ...(existing.aliases || []), ...(existing.name && existing.name !== master.name ? [existing.name] : [])])];
+      return {
+        ...master,
+        ...existing,
+        id: existing.id,
+        name: master.name,
+        arabicName: master.arabicName || existing.arabicName || '',
+        category: master.category || existing.category || '',
+        categoryAr: master.categoryAr || existing.categoryAr || '',
+        unit: master.unit || existing.unit || '',
+        unitAr: master.unitAr || existing.unitAr || '',
+        aliases: mergedAliases,
+        articleCode: existing.articleCode || master.articleCode || '',
+        stock: existing.stock ?? null,
+        minimum: existing.minimum ?? null
+      };
+    });
+    // Preserve user-created products which are not part of the 142-row source catalogue.
+    oldProducts.forEach(old => { if (!usedOldIds.has(old.id)) merged.push(old); });
+    return {
+      ...bundled,
+      ...saved,
+      app: 'RISA Chicken',
+      version: 2,
+      catalogSource: bundled.catalogSource || saved.catalogSource || 'Produktliste_Risa (1).pdf',
+      catalogDate: bundled.catalogDate || saved.catalogDate || '28.11.2026',
+      products: merged,
+      receipt: saved.receipt || bundled.receipt
+    };
+  }
+  function readBundledSeed() {
+    const seed = document.getElementById('initialData');
+    if (!seed) return null;
+    try { return JSON.parse(seed.textContent); } catch (_) { return null; }
+  }
   async function initialise() {
     $('#dateLabel').textContent = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).format(new Date());
+    const bundled = readBundledSeed();
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) data = JSON.parse(saved);
     } catch (error) { console.warn('Local save could not be read', error); }
-    if (!data) {
+    if (!bundled && !data) {
       try {
         const response = await fetch('data.json', { cache: 'no-store' });
         if (!response.ok) throw new Error('data.json unavailable');
         data = await response.json();
-      } catch (error) {
-        const seed = document.getElementById('initialData');
-        if (seed) data = JSON.parse(seed.textContent);
-      }
-      if (data) persist();
+      } catch (error) { console.warn('Could not load data.json', error); }
     }
+    if (bundled) data = data ? mergeMasterCatalog(data, bundled) : bundled;
     if (!data || !Array.isArray(data.products) || !data.receipt || !Array.isArray(data.receipt.lines)) {
       setSaveLabel('خطأ في البيانات'); toast('تعذر تحميل بيانات المشروع.'); return;
     }

@@ -42,7 +42,8 @@ A small mobile-first application built with plain **HTML, CSS and vanilla JavaSc
 
 - **Inventory:** one product card per item. Edit the current stock and minimum directly in the card.
 - **CHAMS receipt:** sample lines from the supplied receipt, photo capture/upload, OCR review and manual line review.
-- Add or delete a product; search by name or article number.
+- Add or delete a product; search by German name, Arabic name, category, or article number.
+- The full 142-item bilingual master catalogue is loaded into the Inventory tab, in source category order.
 
 ## Data saving and JSON
 
@@ -63,3 +64,8 @@ Browser security prevents a website from silently overwriting the source `data.j
 - Product starting stock and minimum values are blank; no stock values have been invented.
 - The handwritten receipt note `+ Becher mit Deckel` remains a note and is not invented as a product line.
 - The starter receipt image is stored at `assets/chams-receipt.jpg`.
+
+
+## Product catalogue imported
+
+The full catalogue from `Produktliste_Risa (1).pdf` (dated 28.11.2026) is now bundled: 142 products in 7 categories (12 chicken & meat, 40 sauces & pickles, 9 bread & other, 18 vegetables & dry goods, 33 packaging, 12 equipment & filters, 18 cleaning). German and Arabic product/category names and the source unit are stored for every item. The source has no stock counts, minimum levels, or article codes for the 142 lines, so these remain blank. Existing CHAMS receipt IDs/article codes and stock values are retained where names match. Existing browser data is migrated by merging the master catalogue without resetting saved stock values or receipt history.
